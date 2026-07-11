@@ -1,0 +1,16 @@
+name: neural-debris
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch=2.4
+  - torchvision=0.19
+  - pytorch-cuda=12.1
+  - pip
+  - pip:
+      - -e .[dev,viz]
+      # Detectron2 is installed separately because the supported command depends
+      # on the operating system and CUDA/PyTorch combination. See the README.
+

@@ -1,0 +1,13 @@
+services:
+  debris:
+    build:
+      context: .
+    image: neural-debris:latest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    gpus: all
+    shm_size: "8gb"
+    environment:
+      - PYTHONUNBUFFERED=1
+

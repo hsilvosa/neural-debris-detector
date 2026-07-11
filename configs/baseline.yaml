@@ -1,0 +1,41 @@
+seed: 42
+
+paths:
+  data_root: neural-debris-removal-in-streak-detection-models
+  poisoned_weights: neural-debris-removal-in-streak-detection-models/poisoned_model/poisoned_model.pth
+  unlearn_dir: neural-debris-removal-in-streak-detection-models/unlearn_set
+  test_dir: neural-debris-removal-in-streak-detection-models/test_set/test_set
+  sample_submission: neural-debris-removal-in-streak-detection-models/sample_submission.csv
+  output_dir: outputs/baseline
+
+model:
+  base_config: COCO-Detection/retinanet_R_50_FPN_3x.yaml
+  num_classes: 1
+  anchor_aspect_ratios: [0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0]
+  anchor_sizes: [[16], [32], [64], [128], [256]]
+  image_width: 1024
+  image_height: 1024
+
+training:
+  learning_rate: 0.0001
+  max_iterations: 20
+  batch_size: 4
+  workers: 2
+  checkpoint_period: 5
+  log_period: 1
+
+inference:
+  confidence_threshold: 0.2
+  iou_threshold: 0.5
+
+experiments:
+  - name: baseline_lr1e-4_iter20
+    learning_rate: 0.0001
+    max_iterations: 20
+  - name: conservative_lr5e-5_iter20
+    learning_rate: 0.00005
+    max_iterations: 20
+  - name: extended_lr1e-4_iter40
+    learning_rate: 0.0001
+    max_iterations: 40
+

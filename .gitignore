@@ -1,0 +1,15 @@
+data/
+neural-debris-removal-in-streak-detection-models/
+outputs/
+submissions/
+*.pth
+*.pt
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.ipynb_checkpoints/
+.venv/
+.idea/
+.vscode/
+

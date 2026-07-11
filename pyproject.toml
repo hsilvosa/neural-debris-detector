@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neural-debris-removal"
+version = "0.1.0"
+description = "Reproducible model-unlearning baseline for the Neural Debris Removal Kaggle challenge"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "numpy>=1.26,<1.27",
+  "opencv-python-headless>=4.9,<4.11",
+  "pandas>=2.1,<3",
+  "PyYAML>=6,<7",
+  "tqdm>=4.66,<5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+viz = ["matplotlib>=3.8,<4"]
+
+[project.scripts]
+debris = "neural_debris.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
