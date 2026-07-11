@@ -61,6 +61,14 @@ def run_training(config: dict[str, Any], name: str | None = None, max_iterations
 
     class Trainer(DefaultTrainer):
         @classmethod
+        def build_model(cls, cfg):
+            model = super().build_model(cfg)
+            if training.get("trainable", "all") == "head_only":
+                for parameter in model.backbone.parameters():
+                    parameter.requires_grad = False
+            return model
+
+        @classmethod
         def build_train_loader(cls, cfg):
             return build_detection_train_loader(cfg, mapper=UInt16DatasetMapper(), dataset=records)
 
@@ -85,6 +93,7 @@ def run_training(config: dict[str, Any], name: str | None = None, max_iterations
     metadata = environment_metadata() | {
         "poisoned_checkpoint_sha256": sha256(config["paths"]["poisoned_weights"]),
         "started_at_unix": time.time(),
+        "trainable": training.get("trainable", "all"),
     }
     with (output / "run_metadata.json").open("w", encoding="utf-8") as handle:
         json.dump(metadata, handle, indent=2)

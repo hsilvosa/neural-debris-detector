@@ -8,12 +8,14 @@ import cv2
 import pandas as pd
 
 from .config import load_config
+from .comparison import write_comparison
 from .data import load_coco
 from .diagnostics import evaluate_forgetting
 from .inference import image_files, predict_directory
 from .modeling import verify_checkpoint
 from .submission import build_submission, write_submission
 from .train import run_training
+from .sweep import create_threshold_sweep
 
 
 def inspect_data(config):
@@ -50,6 +52,7 @@ def main() -> None:
     train.add_argument("--name", default="baseline")
     train.add_argument("--iterations", type=int)
     train.add_argument("--learning-rate", type=float)
+    train.add_argument("--trainable", choices=["all", "head_only"])
     infer = sub.add_parser("infer", help="Create predictions and a validated submission")
     infer.add_argument("--weights")
     infer.add_argument("--output", default="submissions/submission.csv")
@@ -59,6 +62,14 @@ def main() -> None:
     diagnose.add_argument("--output", default="outputs/diagnostics.json")
     validate = sub.add_parser("validate-submission", help="Validate an existing full submission")
     validate.add_argument("path")
+    compare = sub.add_parser("compare-submissions", help="Measure prediction drift between two submissions")
+    compare.add_argument("--reference", required=True)
+    compare.add_argument("--candidate", required=True)
+    compare.add_argument("--output", default="outputs/submission_comparison.json")
+    sweep = sub.add_parser("threshold-sweep", help="Create threshold variants from low-threshold predictions")
+    sweep.add_argument("--source", required=True)
+    sweep.add_argument("--thresholds", nargs="+", type=float, required=True)
+    sweep.add_argument("--output-dir", default="submissions/threshold_sweep")
 
     args = parser.parse_args()
     config = load_config(args.config)
@@ -71,6 +82,8 @@ def main() -> None:
     elif args.command == "train":
         if args.learning_rate is not None:
             config["training"]["learning_rate"] = args.learning_rate
+        if args.trainable is not None:
+            config["training"]["trainable"] = args.trainable
         print(run_training(config, args.name, args.iterations))
     elif args.command == "infer":
         print(predict_directory(config, args.weights, args.output, args.limit))
@@ -83,6 +96,10 @@ def main() -> None:
         files = image_files(config["paths"]["test_dir"])
         validate_submission(frame, [path.stem for path in files])
         print(f"Valid submission: {args.path} ({len(frame)} rows)")
+    elif args.command == "compare-submissions":
+        print(json.dumps(write_comparison(args.reference, args.candidate, args.output), indent=2))
+    elif args.command == "threshold-sweep":
+        print(json.dumps(create_threshold_sweep(args.source, args.thresholds, args.output_dir), indent=2))
 
 
 if __name__ == "__main__":

@@ -23,9 +23,12 @@ training:
   workers: 2
   checkpoint_period: 5
   log_period: 1
+  trainable: all
 
 inference:
-  confidence_threshold: 0.2
+  # Run inference once at a low threshold, then create submission variants
+  # cheaply with the threshold-sweep command.
+  confidence_threshold: 0.05
   iou_threshold: 0.5
 
 experiments:
@@ -38,4 +41,13 @@ experiments:
   - name: extended_lr1e-4_iter40
     learning_rate: 0.0001
     max_iterations: 40
-
+  - name: short_lr1e-4_iter5
+    learning_rate: 0.0001
+    max_iterations: 5
+  - name: medium_lr1e-4_iter10
+    learning_rate: 0.0001
+    max_iterations: 10
+  - name: head_only_lr1e-4_iter20
+    learning_rate: 0.0001
+    max_iterations: 20
+    trainable: head_only

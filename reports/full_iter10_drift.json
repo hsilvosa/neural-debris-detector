@@ -1,0 +1,10 @@
+{
+  "images": 2000,
+  "reference_detections": 8288,
+  "candidate_detections": 6183,
+  "matched_reference_detections": 6195,
+  "retention_rate": 0.7474662162162162,
+  "mean_matched_iou": 0.9748934929372662,
+  "mean_matched_score_delta": 0.05088689410815177,
+  "detection_count_ratio": 0.7460183397683398
+}
